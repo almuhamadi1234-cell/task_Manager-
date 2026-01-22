@@ -5,8 +5,14 @@
 {% block content %}
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="h3 text-gray-800">نظرة عامة على النظام</h2>
-        <button class="btn btn-primary"><i class="fas fa-download me-2"></i> تقرير سريع</button>
+        <h2 class="h3 text-gray-800">
+            {% if is_team_manager %}
+            لوحة تحكم مشرف الفريق - {{ team_name }}
+            {% else %}
+            نظرة عامة على النظام
+            {% endif %}
+        </h2>
+        <a href="{% url 'quick_report' %}" class="btn btn-primary"><i class="fas fa-download me-2"></i> تقرير سريع</a>
     </div>
 
     <!-- Quick Stats Row -->
@@ -17,9 +23,13 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="me-3">
-                            <div class="text-white-50 small text-uppercase fw-bold">المستخدمين</div>
+                            <div class="text-white-50 small text-uppercase fw-bold">
+                                {% if is_team_manager %}أعضاء الفريق{% else %}المستخدمين{% endif %}
+                            </div>
                             <div class="Display-6 fw-bold">{{ total_users }}</div>
-                            <small class="text-white-50">مسجلين في النظام</small>
+                            <small class="text-white-50">
+                                {% if is_team_manager %}عضو في الفريق{% else %}مسجلين في النظام{% endif %}
+                            </small>
                         </div>
                         <i class="fas fa-users icon-box"></i>
                     </div>
@@ -33,9 +43,14 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="me-3">
-                            <div class="text-white-50 small text-uppercase fw-bold">إجمالي المهام</div>
+                            <div class="text-white-50 small text-uppercase fw-bold">
+                                {% if is_team_manager %}مهام الفريق{% else %}إجمالي المهام{% endif %}
+                            </div>
                             <div class="Display-6 fw-bold">{{ total_tasks }}</div>
-                            <small class="text-white-50">+{{ new_tasks_month }} هذا الشهر</small>
+                            <small class="text-white-50">
+                                {% if is_team_manager %}مسندة للأعضاء{% else %}+{{ new_tasks_month }} هذا الشهر{% endif
+                                %}
+                            </small>
                         </div>
                         <i class="fas fa-clipboard-list icon-box"></i>
                     </div>
@@ -65,9 +80,15 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="me-3">
-                            <div class="text-white-50 small text-uppercase fw-bold">المرفقات</div>
-                            <div class="Display-6 fw-bold">{{ total_attachments }}</div>
-                            <small class="text-white-50">ملف مرفوع</small>
+                            <div class="text-white-50 small text-uppercase fw-bold">
+                                {% if is_team_manager %}الأعضاء النشطين{% else %}المرفقات{% endif %}
+                            </div>
+                            <div class="Display-6 fw-bold">
+                                {% if is_team_manager %}{{ active_members }}{% else %}{{ total_attachments }}{% endif %}
+                            </div>
+                            <small class="text-white-50">
+                                {% if is_team_manager %}لديهم مهام{% else %}ملف مرفوع{% endif %}
+                            </small>
                         </div>
                         <i class="fas fa-file-upload icon-box"></i>
                     </div>

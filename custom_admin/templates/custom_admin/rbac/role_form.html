@@ -1,0 +1,85 @@
+﻿{% extends 'custom_admin/base_admin.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">{{ title }}</h1>
+        <a href="{% url 'role_list' %}" class="btn btn-secondary shadow-sm">
+            <i class="fas fa-arrow-right fa-sm"></i> عودة للقائمة
+        </a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">بيانات الدور والصلاحيات</h6>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">اسم الدور</label>
+                        {% if role.is_system_role %}
+                        <input type="text" name="name" class="form-control" value="{{ role.name }}" readonly required>
+                        {% else %}
+                        <input type="text" name="name" class="form-control" value="{{ role.name }}" required>
+                        {% endif %}
+
+                        {% if role.is_system_role %}
+                        <div class="form-text text-warning small"><i class="fas fa-exclamation-triangle"></i> لا يمكن
+                            تغيير اسم الأدوار الأساسية للنظام.</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">الوصف</label>
+                        <textarea name="description" class="form-control" rows="1">{{ role.description }}</textarea>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3 text-dark fw-bold"><i class="fas fa-key me-2"></i> تحديد الصلاحيات</h5>
+
+                <div class="row">
+                    {% regroup permissions by category as category_list %}
+                    {% for category in category_list %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 border-left-primary shadow-sm">
+                            <div class="card-header bg-light py-2">
+                                <h6 class="m-0 font-weight-bold text-primary small">{{ category.grouper }}</h6>
+                            </div>
+                            <div class="card-body py-2">
+                                {% for perm in category.list %}
+                                <div class="form-check my-2">
+                                    {% if perm in role.permissions.all %}
+                                    <input class="form-check-input" type="checkbox" name="permissions"
+                                        value="{{ perm.id }}" id="perm_{{ perm.id }}" checked>
+                                    {% else %}
+                                    <input class="form-check-input" type="checkbox" name="permissions"
+                                        value="{{ perm.id }}" id="perm_{{ perm.id }}">
+                                    {% endif %}
+                                    <label class="form-check-label small" for="perm_{{ perm.id }}">
+                                        {{ perm.name }}
+                                        <div class="text-muted extra-small" style="font-size: 0.75rem;">{{ perm.codename
+                                            }}</div>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4 border-top pt-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-5 shadow">
+                        <i class="fas fa-save me-2"></i> حفظ الدور
+                    </button>
+                    <a href="{% url 'role_list' %}" class="btn btn-light btn-lg px-4 ms-2">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

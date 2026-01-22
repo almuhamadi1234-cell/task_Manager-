@@ -69,13 +69,21 @@
         /* Responsive */
         @media (max-width: 768px) {
             .sidebar {
-                width: 0;
-                padding: 0;
-                overflow: hidden;
+                right: -250px;
+                /* Hide sidebar to the right */
+                width: 250px;
             }
 
             .main-content {
-                margin-right: 0;
+                margin-right: 0 !important;
+            }
+
+            body.sidebar-toggled .sidebar {
+                right: 0;
+            }
+
+            body.sidebar-toggled .main-content {
+                transform: translateX(-250px);
             }
         }
 
@@ -108,18 +116,32 @@
             class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
             <i class="fas fa-tachometer-alt me-2"></i> لوحة التحكم
         </a>
-        <a href="#">
-            <i class="fas fa-users me-2"></i> المستخدمين
+        {% if perms.users.view %}
+        <a href="{% url 'user_list' %}" class="{% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="fas fa-users me-2"></i> إدارة المستخدمين
         </a>
-        <a href="#">
-            <i class="fas fa-tasks me-2"></i> المهام
+        {% endif %}
+
+        {% if perms.system.manage_roles %}
+        <a href="{% url 'role_list' %}" class="{% if 'role' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="fas fa-shield-alt me-2"></i> الأدوار والصلاحيات
         </a>
-        <a href="#">
-            <i class="fas fa-chart-bar me-2"></i> التقارير
+        {% endif %}
+
+        {% if perms.teams.view %}
+        <a href="{% url 'team_list' %}" class="{% if 'team' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="fas fa-users-cog me-2"></i> إدارة الفرق
         </a>
-        <a href="#">
-            <i class="fas fa-cogs me-2"></i> الإعدادات
+        {% endif %}
+        {% if perms.tasks.approve %}
+        <a href="{% url 'pending_approvals' %}"
+            class="{% if 'approval' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="fas fa-clipboard-check me-2"></i> الطلبات المعلقة
+            {% if pending_approvals_count > 0 %}
+            <span class="badge bg-danger ms-2">{{ pending_approvals_count }}</span>
+            {% endif %}
         </a>
+        {% endif %}
         <a href="{% url 'dashboard' %}" class="mt-5 border-top pt-3">
             <i class="fas fa-home me-2"></i> العودة للموقع
         </a>
@@ -137,6 +159,9 @@
         <!-- Top Navbar (Optional for Mobile Toggle) -->
         <nav class="navbar navbar-light bg-white shadow-sm mb-4 rounded d-md-none">
             <div class="container-fluid">
+                <button class="btn btn-outline-dark" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
                 <span class="navbar-brand mb-0 h1">لوحة التحكم</span>
             </div>
         </nav>
@@ -147,6 +172,23 @@
 
     <!-- Bootstrap Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarToggle').addEventListener('click', function () {
+            document.body.classList.toggle('sidebar-toggled');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function (event) {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.getElementById('sidebarToggle');
+            if (window.innerWidth <= 768 &&
+                !sidebar.contains(event.target) &&
+                !toggleBtn.contains(event.target) &&
+                document.body.classList.contains('sidebar-toggled')) {
+                document.body.classList.remove('sidebar-toggled');
+            }
+        });
+    </script>
 </body>
 
 </html>

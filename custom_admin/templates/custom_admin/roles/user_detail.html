@@ -1,0 +1,272 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}تفاصيل المستخدم - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header with back button -->
+    <div class="row mb-4">
+        <div class="col">
+            <a href="{% url 'user_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>عودة إلى قائمة المستخدمين
+            </a>
+        </div>
+    </div>
+
+    <!-- User Profile Card -->
+    <div class="row mb-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="rounded-circle bg-primary text-white mx-auto d-flex align-items-center justify-content-center mb-3"
+                        style="width: 120px; height: 120px;">
+                        {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}" class="rounded-circle"
+                            style="width: 120px; height: 120px; object-fit: cover;">
+                        {% else %}
+                        <i class="fas fa-user fa-4x"></i>
+                        {% endif %}
+                    </div>
+                    <h3 class="mb-1">{{ user.get_full_name }}</h3>
+                    <p class="text-muted mb-3">{{ user.email }}</p>
+
+                    {% if user.phone_number %}
+                    <p class="mb-2">
+                        <i class="fas fa-phone me-2"></i>{{ user.phone_number }}
+                    </p>
+                    {% endif %}
+
+                    <!-- Status Badge -->
+                    <div class="mb-3">
+                        {% if user.is_active %}
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-check-circle me-1"></i>نشط
+                        </span>
+                        {% else %}
+                        <span class="badge bg-danger fs-6">
+                            <i class="fas fa-times-circle me-1"></i>معطل
+                        </span>
+                        {% endif %}
+
+                        {% if user.must_change_password %}
+                        <span class="badge bg-warning text-dark fs-6">
+                            <i class="fas fa-exclamation-triangle me-1"></i>يجب تغيير كلمة المرور
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Role Badge -->
+                    <div class="mb-3">
+                        {% if user.role == 'SYSTEM_ADMIN' %}
+                        <span class="badge bg-danger fs-5">
+                            <i class="fas fa-crown me-1"></i>مدير النظام
+                        </span>
+                        {% elif user.role == 'TEAM_MANAGER' %}
+                        <span class="badge bg-info fs-5">
+                            <i class="fas fa-users me-1"></i>مدير فريق
+                        </span>
+                        {% else %}
+                        <span class="badge bg-secondary fs-5">
+                            <i class="fas fa-user me-1"></i>مستخدم عادي
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Details and Actions -->
+        <div class="col-lg-8">
+            <!-- Account Information -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="m-0">
+                        <i class="fas fa-info-circle me-2"></i>معلومات الحساب
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-user me-2 text-primary"></i>اسم المستخدم:</strong>
+                            <p class="mb-0">{{ user.username }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-calendar-plus me-2 text-primary"></i>تاريخ الانضمام:</strong>
+                            <p class="mb-0">{{ user.date_joined|date:"Y-m-d H:i" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-clock me-2 text-primary"></i>آخر تسجيل دخول:</strong>
+                            <p class="mb-0">
+                                {% if user.last_login %}
+                                {{ user.last_login|date:"Y-m-d H:i" }}
+                                {% else %}
+                                لم يسجل الدخول بعد
+                                {% endif %}
+                            </p>
+                        </div>
+                        {% if user.team_manager %}
+                        <div class="col-md-6 mb-3">
+                            <strong><i class="fas fa-user-tie me-2 text-primary"></i>مدير الفريق:</strong>
+                            <p class="mb-0">
+                                <a href="{% url 'user_detail' user.team_manager.id %}">
+                                    {{ user.team_manager.get_full_name }}
+                                </a>
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="m-0">
+                        <i class="fas fa-chart-bar me-2"></i>الإحصائيات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-6 mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <h2 class="text-primary mb-0">{{ assigned_tasks }}</h2>
+                                <p class="text-muted mb-0">المهام المسندة</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <h2 class="text-success mb-0">{{ completed_tasks }}</h2>
+                                <p class="text-muted mb-0">المهام المكتملة</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Members (if team manager) -->
+            {% if team_members %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="m-0">
+                        <i class="fas fa-users me-2"></i>أعضاء الفريق
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for member in team_members %}
+                        <a href="{% url 'user_detail' member.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-user me-2"></i>
+                                    {{ member.get_full_name }}
+                                </div>
+                                <small class="text-muted">{{ member.email }}</small>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Permissions -->
+            {% if user_permissions %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="m-0">
+                        <i class="fas fa-shield-alt me-2"></i>الصلاحيات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-3">
+                            <div
+                                class="p-3 rounded {% if user_permissions.can_view %}bg-success text-white{% else %}bg-light text-muted{% endif %}">
+                                <i class="fas fa-eye fa-2x mb-2"></i>
+                                <p class="mb-0">عرض</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div
+                                class="p-3 rounded {% if user_permissions.can_add %}bg-success text-white{% else %}bg-light text-muted{% endif %}">
+                                <i class="fas fa-plus fa-2x mb-2"></i>
+                                <p class="mb-0">إضافة</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div
+                                class="p-3 rounded {% if user_permissions.can_edit %}bg-success text-white{% else %}bg-light text-muted{% endif %}">
+                                <i class="fas fa-edit fa-2x mb-2"></i>
+                                <p class="mb-0">تعديل</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div
+                                class="p-3 rounded {% if user_permissions.can_delete %}bg-success text-white{% else %}bg-light text-muted{% endif %}">
+                                <i class="fas fa-trash fa-2x mb-2"></i>
+                                <p class="mb-0">حذف</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="m-0">
+                        <i class="fas fa-cog me-2"></i>الإجراءات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <!-- Edit Role -->
+                        <a href="{% url 'edit_user_role' user.id %}" class="btn btn-primary">
+                            <i class="fas fa-user-tag me-2"></i>تعديل الدور
+                        </a>
+
+                        <!-- Edit Permissions -->
+                        {% if not user.is_system_admin %}
+                        <a href="{% url 'edit_user_permissions' user.id %}" class="btn btn-warning">
+                            <i class="fas fa-shield-alt me-2"></i>تعديل الصلاحيات
+                        </a>
+                        {% endif %}
+
+                        <!-- Toggle Status -->
+                        <form method="post" action="{% url 'toggle_user_status' user.id %}" class="d-inline">
+                            {% csrf_token %}
+                            {% if user.is_active %}
+                            <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('هل أنت متأكد من تعطيل هذا المستخدم؟')">
+                                <i class="fas fa-ban me-2"></i>تعطيل المستخدم
+                            </button>
+                            {% else %}
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check me-2"></i>تفعيل المستخدم
+                            </button>
+                            {% endif %}
+                        </form>
+
+                        <!-- Reset Password -->
+                        <a href="{% url 'reset_user_password' user.id %}" class="btn btn-info">
+                            <i class="fas fa-key me-2"></i>إعادة تعيين كلمة المرور
+                        </a>
+
+                        <!-- Delete User -->
+                        {% if user != request.user %}
+                        <form method="post" action="{% url 'delete_user' user.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('هل أنت متأكد من حذف هذا المستخدم؟ هذا الإجراء لا يمكن التراجع عنه!')">
+                                <i class="fas fa-trash me-2"></i>حذف المستخدم
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

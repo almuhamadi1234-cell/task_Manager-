@@ -7,6 +7,9 @@
         <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">الرئيسية</a>
         <a href="/tasks/" class="{% if request.path == '/tasks/' %}active{% endif %}">المهام</a>
         <a href="/profile/" class="{% if request.path == '/profile/' %}active{% endif %}">الحساب</a>
-        <a href="/logout/">خروج</a>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link p-0">خروج</button>
+        </form>
     </nav>
 </header>

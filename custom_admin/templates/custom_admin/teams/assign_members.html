@@ -1,0 +1,202 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}إدارة أعضاء الفريق - {{ team.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'team_detail' team.pk %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right me-2"></i>
+            عودة إلى تفاصيل الفريق
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-user-plus me-2"></i>
+                        إدارة أعضاء الفريق: {{ team.name }}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Current Team Info -->
+                        <div class="alert alert-info mb-4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong><i class="fas fa-users me-2"></i>الفريق:</strong> {{ team.name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <strong><i class="fas fa-user-tie me-2"></i>المدير:</strong>
+                                    {% if team.manager %}
+                                    {{ team.manager.first_name }} {{ team.manager.last_name }}
+                                    {% else %}
+                                    لا يوجد مدير
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Search Box -->
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text bg-primary text-white">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control form-control-lg" id="searchMembers"
+                                    placeholder="ابحث عن مستخدم بالاسم أو البريد الإلكتروني...">
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                اكتب للبحث والتصفية الفورية
+                            </small>
+                        </div>
+
+                        <!-- Members Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-users me-2"></i>
+                                اختر أعضاء الفريق
+                                <span class="badge bg-secondary" id="memberCount">{{ all_users.count }}</span>
+                            </label>
+                            <p class="text-muted small">اختر المستخدمين الذين تريد إضافتهم إلى هذا الفريق</p>
+
+                            <div class="border rounded p-3" style="max-height: 400px; overflow-y: auto;"
+                                id="membersContainer">
+                                {% if all_users %}
+                                {% for user in all_users %}
+                                <div class="form-check mb-2 p-2 hover-bg-light rounded member-item"
+                                    data-name="{{ user.first_name }} {{ user.last_name }}"
+                                    data-email="{{ user.email }}">
+                                    <input class="form-check-input member-checkbox" type="checkbox" name="members"
+                                        value="{{ user.pk }}" id="user_{{ user.pk }}" {% if user in current_members %}checked{% endif %}>
+                                    <label class="form-check-label w-100" for="user_{{ user.pk }}">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ user.email }}</small>
+                                            </div>
+                                            <div>
+                                                {% if user.is_active %}
+                                                <span class="badge bg-success">نشط</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">غير نشط</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                                {% else %}
+                                <div class="alert alert-warning text-center">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    لا يوجد مستخدمين عاديين متاحين
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Current Members Count -->
+                        <div class="alert alert-secondary">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>عدد الأعضاء المحددين:</strong> <span id="selectedCount">{{ current_members.count
+                                }}</span>
+                        </div>
+
+                        <!-- Helper Text -->
+                        <div class="alert alert-warning">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <strong>ملاحظة:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>يمكنك اختيار عدة مستخدمين في نفس الوقت</li>
+                                <li>سيتم تعيين مدير الفريق تلقائياً لجميع الأعضاء المختارين</li>
+                                <li>إلغاء تحديد عضو سيزيله من الفريق</li>
+                                <li>استخدم البحث للوصول السريع للمستخدمين</li>
+                            </ul>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'team_detail' team.pk %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>
+                                إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>
+                                حفظ التغييرات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-bg-light:hover {
+        background-color: #f8f9fa;
+    }
+
+    .form-check-input:checked~.form-check-label {
+        font-weight: 500;
+    }
+
+    .member-item {
+        transition: all 0.2s ease;
+    }
+
+    .member-item.hidden {
+        display: none;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('searchMembers');
+        const memberItems = document.querySelectorAll('.member-item');
+        const memberCount = document.getElementById('memberCount');
+        const checkboxes = document.querySelectorAll('.member-checkbox');
+        const selectedCount = document.getElementById('selectedCount');
+
+        // Search functionality
+        searchInput.addEventListener('input', function () {
+            const searchTerm = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            memberItems.forEach(function (item) {
+                const name = item.getAttribute('data-name').toLowerCase();
+                const email = item.getAttribute('data-email').toLowerCase();
+
+                if (name.includes(searchTerm) || email.includes(searchTerm)) {
+                    item.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+
+            memberCount.textContent = visibleCount;
+        });
+
+        // Update selected count
+        function updateSelectedCount() {
+            const checked = document.querySelectorAll('.member-checkbox:checked').length;
+            selectedCount.textContent = checked;
+        }
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.addEventListener('change', updateSelectedCount);
+        });
+
+        // Initial count
+        updateSelectedCount();
+    });
+</script>
+{% endblock %}

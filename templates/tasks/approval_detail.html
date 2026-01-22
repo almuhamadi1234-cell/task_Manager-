@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block header %}مراجعة طلب تغيير الحالة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="m-0"><i class="fas fa-clipboard-check me-2"></i>مراجعة طلب تغيير حالة المهمة</h5>
+            </div>
+            <div class="card-body p-4">
+                <!-- Task Information -->
+                <div class="mb-4 pb-3 border-bottom">
+                    <h6 class="text-muted mb-2">تفاصيل المهمة</h6>
+                    <h4>{{ status_request.task.title }}</h4>
+                    <p class="text-muted">{{ status_request.task.description }}</p>
+                </div>
+
+                <!-- Requester Information -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">طلب من:</h6>
+                        <p>
+                            <i class="fas fa-user me-2"></i>
+                            <strong>{{ status_request.requested_by.get_full_name }}</strong><br>
+                            <small class="text-muted">{{ status_request.requested_by.email }}</small>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">تاريخ الطلب:</h6>
+                        <p><i class="fas fa-calendar me-2"></i>{{ status_request.created_at|date:"d M Y, H:i" }}</p>
+                    </div>
+                </div>
+
+                <!-- Status Change Request -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">الحالة الحالية</h6>
+                                {{ status_request.get_old_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">الحالة المطلوبة</h6>
+                                {{ status_request.get_new_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Message -->
+                <div class="mb-4">
+                    <h6 class="text-muted">رسالة الطلب:</h6>
+                    <div class="alert alert-info">
+                        <i class="fas fa-comment me-2"></i>
+                        {{ status_request.request_message }}
+                    </div>
+                </div>
+
+                <!-- Review Form -->
+                <form method="post" id="reviewForm">
+                    {% csrf_token %}
+                    {% load crispy_forms_tags %}
+
+                    <div class="mb-3">
+                        {{ form|crispy }}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'pending_approvals' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>عودة
+                        </a>
+                        <div>
+                            <button type="button" class="btn btn-danger me-2" onclick="submitReview('reject')">
+                                <i class="fas fa-times me-2"></i>رفض
+                            </button>
+                            <button type="button" class="btn btn-success" onclick="submitReview('approve')">
+                                <i class="fas fa-check me-2"></i>موافقة
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function submitReview(action) {
+        const form = document.getElementById('reviewForm');
+        if (action === 'approve') {
+            form.action = "{% url 'approve_status_change' status_request.pk %}";
+        } else {
+            form.action = "{% url 'reject_status_change' status_request.pk %}";
+        }
+        form.submit();
+    }
+</script>
+
+{% endblock %}

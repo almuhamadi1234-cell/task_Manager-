@@ -1,6 +1,6 @@
 from django import forms
 import os
-from .models import Task
+from .models import Task, TaskStatusChangeRequest
 
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
@@ -64,7 +64,62 @@ class TaskForm(forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ['title', 'description', 'status', 'priority', 'due_date']
+        fields = ['title', 'description', 'assigned_to', 'status', 'priority', 'due_date']
         widgets = {
             'due_date': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
+            'assigned_to': forms.Select(attrs={'class': 'form-select select2'}),
         }
+        labels = {
+            'assigned_to': 'إسناد إلى (اختياري)',
+        }
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super(TaskForm, self).__init__(*args, **kwargs)
+        
+        if user:
+            # If user is a Team Manager, show their assigned team members + themselves
+            if user.is_team_manager():
+                from django.contrib.auth import get_user_model
+                User = get_user_model()
+                # Get members where this user is the team manager
+                team_members = User.objects.filter(team_manager=user)
+                # Combine with self
+                self.fields['assigned_to'].queryset = User.objects.filter(
+                    id__in=list(team_members.values_list('id', flat=True)) + [user.id]
+                )
+            # If regular user, they can only assign to themselves (or disable field)
+            elif not user.is_system_admin():
+                self.fields['assigned_to'].widget = forms.HiddenInput()
+                self.fields['assigned_to'].required = False
+
+
+class TaskStatusChangeRequestForm(forms.ModelForm):
+    """Form for requesting task status change"""
+    class Meta:
+        model = TaskStatusChangeRequest
+        fields = ['new_status', 'request_message']
+        widgets = {
+            'new_status': forms.Select(choices=Task.STATUS_CHOICES),
+            'request_message': forms.Textarea(attrs={
+                'rows': 4,
+                'placeholder': 'اشرح سبب طلب تغيير الحالة...'
+            }),
+        }
+        labels = {
+            'new_status': 'الحالة الجديدة',
+            'request_message': 'رسالة الطلب'
+        }
+
+
+class ApprovalReviewForm(forms.Form):
+    """Form for team manager to review status change request"""
+    review_message = forms.CharField(
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'placeholder': 'أضف ملاحظات (اختياري)...'
+        }),
+        required=False,
+        label='ملاحظات المراجعة'
+    )
+

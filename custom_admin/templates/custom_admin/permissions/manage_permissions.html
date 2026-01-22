@@ -1,0 +1,119 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}إدارة الصلاحيات{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-user-lock me-2"></i>إدارة صلاحيات المستخدمين</h2>
+        <a href="{% url 'bulk_permissions' %}" class="btn btn-success">
+            <i class="fas fa-users-cog me-2"></i>تعيين صلاحيات جماعية
+        </a>
+    </div>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>معلومة:</strong> هذه الصفحة تعرض صلاحيات المستخدمين العاديين فقط. مديرو النظام والفرق لديهم صلاحيات
+        كاملة.
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>المستخدم</th>
+                            <th>البريد الإلكتروني</th>
+                            <th class="text-center">
+                                <i class="fas fa-plus-circle text-success"></i><br>
+                                <small>إضافة</small>
+                            </th>
+                            <th class="text-center">
+                                <i class="fas fa-eye text-info"></i><br>
+                                <small>عرض</small>
+                            </th>
+                            <th class="text-center">
+                                <i class="fas fa-edit text-warning"></i><br>
+                                <small>تعديل</small>
+                            </th>
+                            <th class="text-center">
+                                <i class="fas fa-trash text-danger"></i><br>
+                                <small>حذف</small>
+                            </th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in users_with_permissions %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-secondary text-white me-2 d-flex align-items-center justify-content-center"
+                                        style="width: 35px; height: 35px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <strong>{{ item.user.get_full_name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ item.user.email }}</td>
+                            <td class="text-center">
+                                {% if item.permission.can_add %}
+                                <i class="fas fa-check-circle text-success fa-lg"></i>
+                                {% else %}
+                                <i class="fas fa-times-circle text-danger fa-lg"></i>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if item.permission.can_view %}
+                                <i class="fas fa-check-circle text-success fa-lg"></i>
+                                {% else %}
+                                <i class="fas fa-times-circle text-danger fa-lg"></i>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if item.permission.can_edit %}
+                                <i class="fas fa-check-circle text-success fa-lg"></i>
+                                {% else %}
+                                <i class="fas fa-times-circle text-danger fa-lg"></i>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if item.permission.can_delete %}
+                                <i class="fas fa-check-circle text-success fa-lg"></i>
+                                {% else %}
+                                <i class="fas fa-times-circle text-danger fa-lg"></i>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'edit_user_permissions' item.user.pk %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit me-1"></i>تعديل الصلاحيات
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="fas fa-users fa-3x mb-3"></i>
+                                <p>لا يوجد مستخدمون عاديون</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

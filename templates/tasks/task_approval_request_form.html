@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block header %}طلب تغيير حالة المهمة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="m-0"><i class="fas fa-exchange-alt me-2"></i>طلب تغيير حالة المهمة</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-4">
+                    <h6 class="text-muted">المهمة:</h6>
+                    <h5>{{ task.title }}</h5>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>الحالة الحالية:</strong> {{ current_status }}
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    يجب موافقة مدير الفريق على تغيير حالة المهمة
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    {% load crispy_forms_tags %}
+
+                    {{ form|crispy }}
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <a href="{% url 'task_detail' task.pk %}" class="btn btn-secondary me-2">
+                            <i class="fas fa-times me-2"></i>إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-2"></i>إرسال الطلب
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

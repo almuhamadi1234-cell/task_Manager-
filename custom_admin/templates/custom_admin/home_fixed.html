@@ -1,0 +1,245 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}الرئيسية{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 text-gray-800">
+            {% if is_team_manager %}
+            لوحة تحكم مشرف الفريق - {{ team_name }}
+            {% else %}
+            نظرة عامة على النظام
+            {% endif %}
+        </h2>
+        <a href="{% url 'quick_report' %}" class="btn btn-primary"><i class="fas fa-download me-2"></i> تقرير سريع</a>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row g-4 mb-4">
+        <!-- Users Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stat bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="me-3">
+                            <div class="text-white-50 small text-uppercase fw-bold">
+                                {% if is_team_manager %}
+                                أعضاء الفريق
+                                {% else %}
+                                المستخدمين
+                                {% endif %}
+                            </div>
+                            <div class="Display-6 fw-bold">{{ total_users }}</div>
+                            <small class="text-white-50">
+                                {% if is_team_manager %}
+                                عضو في الفريق
+                                {% else %}
+                                مسجلين في النظام
+                                {% endif %}
+                            </small>
+                        </div>
+                        <i class="fas fa-users icon-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Tasks Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stat bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="me-3">
+                            <div class="text-white-50 small text-uppercase fw-bold">
+                                {% if is_team_manager %}
+                                مهام الفريق
+                                {% else %}
+                                إجمالي المهام
+                                {% endif %}
+                            </div>
+                            <div class="Display-6 fw-bold">{{ total_tasks }}</div>
+                            <small class="text-white-50">
+                                {% if is_team_manager %}
+                                مسندة للأعضاء
+                                {% else %}
+                                +{{ new_tasks_month }} هذا الشهر
+                                {% endif %}
+                            </small>
+                        </div>
+                        <i class="fas fa-clipboard-list icon-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Tasks Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stat bg-warning text-dark h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="me-3">
+                            <div class="text-black-50 small text-uppercase fw-bold">قيد الانتظار</div>
+                            <div class="Display-6 fw-bold">{{ pending_tasks }}</div>
+                            <small class="text-black-50">تحتاج متابعة</small>
+                        </div>
+                        <i class="fas fa-clock icon-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attachments Card -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-stat bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="me-3">
+                            <div class="text-white-50 small text-uppercase fw-bold">
+                                {% if is_team_manager %}
+                                الأعضاء النشطين
+                                {% else %}
+                                المرفقات
+                                {% endif %}
+                            </div>
+                            <div class="Display-6 fw-bold">
+                                {% if is_team_manager %}
+                                {{ active_members }}
+                                {% else %}
+                                {{ total_attachments }}
+                                {% endif %}
+                            </div>
+                            <small class="text-white-50">
+                                {% if is_team_manager %}
+                                لديهم مهام
+                                {% else %}
+                                ملف مرفوع
+                                {% endif %}
+                            </small>
+                        </div>
+                        <i class="fas fa-file-upload icon-box"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Breakdown Row -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 fw-bold text-primary">إحصائيات المهام</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4 border-end">
+                            <h4 class="text-warning">{{ pending_tasks }}</h4>
+                            <p class="text-muted">بالانتظار</p>
+                        </div>
+                        <div class="col-4 border-end">
+                            <h4 class="text-info">{{ in_progress_tasks }}</h4>
+                            <p class="text-muted">جاري التنفيذ</p>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="text-success">{{ done_tasks }}</h4>
+                            <p class="text-muted">مكتملة</p>
+                        </div>
+                    </div>
+                    <!-- Placeholder for Chart -->
+                    <div class="mt-4 p-5 bg-light text-center rounded text-muted">
+                        <i class="fas fa-chart-area fa-3x mb-3"></i>
+                        <p>مساحة للرسم البياني (المرحلة 4)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 fw-bold text-primary">تنبيهات النظام</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="{% url 'user_list' %}?status=unapproved"
+                                class="text-decoration-none text-dark">حسابات جديدة</a>
+                            <span class="badge bg-danger rounded-pill">{{ unapproved_users_count|default:0 }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            مهام متأخرة
+                            <span class="badge bg-warning text-dark rounded-pill">3</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            بلاغات
+                            <span class="badge bg-secondary rounded-pill">0</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Approvals Row (System Admin Only) -->
+    {% if is_system_admin %}
+    {% if unapproved_users %}
+    <div class="row g-4 mt-2 mb-4">
+        <div class="col-12">
+            <div class="card shadow border-left-danger">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white">
+                    <h6 class="m-0 fw-bold text-danger">
+                        <i class="fas fa-user-clock me-2"></i>طلبات مصادقة بانتظار المراجعة
+                    </h6>
+                    <a href="{% url 'user_list' %}?status=unapproved" class="btn btn-sm btn-outline-danger">عرض الكل</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>المستخدم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p_user in unapproved_users %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-danger text-white me-2 d-flex align-items-center justify-content-center"
+                                                style="width: 32px; height: 32px;">
+                                                <i class="fas fa-user small"></i>
+                                            </div>
+                                            <strong>{{ p_user.get_full_name }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>{{ p_user.email }}</td>
+                                    <td>
+                                        <small class="text-muted">{{ p_user.date_joined|date:"d M Y, H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        <form method="post" action="{% url 'approve_user' p_user.pk %}"
+                                            class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="fas fa-user-check me-1"></i>مصادقة
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+</div>
+{% endblock %}

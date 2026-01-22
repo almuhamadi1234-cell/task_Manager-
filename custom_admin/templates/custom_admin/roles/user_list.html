@@ -1,0 +1,361 @@
+﻿{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}إدارة المستخدمين{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header with Add Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-users me-2"></i>إدارة المستخدمين</h2>
+            <p class="text-muted mb-0">{{ total_users }} مستخدم</p>
+        </div>
+        <a href="{% url 'create_user' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>إضافة مستخدم جديد
+        </a>
+    </div>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags}} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <!-- Search and Filter Bar -->
+            <form method="get" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" name="search"
+                                placeholder="بحث بالاسم أو البريد الإلكتروني..."
+                                value="{{ request.GET.search|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="role" onchange="this.form.submit()">
+                            <option value="">كل الأدوار</option>
+                            <option value="SYSTEM_ADMIN" {% if is_role_admin %}selected{% endif %}>مدير النظام</option>
+                            <option value="TEAM_MANAGER" {% if is_role_manager %}selected{% endif %}>مدير الفريق
+                            </option>
+                            <option value="REGULAR_USER" {% if is_role_regular %}selected{% endif %}>مستخدم عادي
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="status" onchange="this.form.submit()">
+                            <option value="">كل الحالات</option>
+                            <option value="active" {% if is_status_active %}selected{% endif %}>نشط</option>
+                            <option value="inactive" {% if is_status_inactive %}selected{% endif %}>معطل</option>
+                            <option value="unapproved" {% if is_status_unapproved %}selected{% endif %}>بانتظار المصادقة
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="sort" onchange="this.form.submit()">
+                            <option value="">الترتيب الافتراضي</option>
+                            <option value="name" {% if is_sort_name %}selected{% endif %}>الاسم (أ-ي)</option>
+                            <option value="-name" {% if is_sort_name_desc %}selected{% endif %}>الاسم (ي-أ)</option>
+                            <option value="date_joined" {% if is_sort_date %}selected{% endif %}>الأقدم</option>
+                            <option value="-date_joined" {% if is_sort_date_desc %}selected{% endif %}>الأحدث</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter me-2"></i>تصفية
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Bulk Actions -->
+            <form method="post" action="" id="bulkActionForm">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <select class="form-select form-select-sm" style="width: auto;" name="bulk_action"
+                            id="bulkAction">
+                            <option value="">الإجراءات الجماعية</option>
+                            <option value="activate">تفعيل المحدد</option>
+                            <option value="deactivate">تعطيل المحدد</option>
+                            <option value="delete">حذف المحدد</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="executeBulkAction()">
+                            تطبيق
+                        </button>
+                        <span class="text-muted" id="selectedCount">0 محدد</span>
+                    </div>
+                    <div>
+                        <small class="text-muted">
+                            عرض <strong>{{ users|length }}</strong> من <strong>{{ total_users }}</strong>
+                            مستخدم
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 30px;">
+                                    <input type="checkbox" class="form-check-input" id="selectAll">
+                                </th>
+                                <th>المستخدم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الدور</th>
+                                <th>مدير الفريق</th>
+                                <th>الحالة</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="form-check-input user-checkbox" name="user_ids"
+                                        value="{{ user.pk }}">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if user.profile_picture %}
+                                        <img src="{{ user.profile_picture.url }}" class="rounded-circle me-2" width="40"
+                                            height="40" alt="{{ user.get_full_name }}">
+                                        {% else %}
+                                        <div class="rounded-circle bg-secondary text-white me-2 d-flex align-items-center justify-content-center"
+                                            style="width: 40px; height: 40px;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        {% endif %}
+                                        <a href="{% url 'user_detail' user.pk %}" class="text-decoration-none">
+                                            <strong>{{ user.get_full_name }}</strong>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ user.email }}" class="text-decoration-none">
+                                        {{ user.email }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if user.role == 'SYSTEM_ADMIN' %}
+                                    <span class="badge bg-danger"><i class="fas fa-shield-alt me-1"></i>مدير
+                                        النظام</span>
+                                    {% elif user.role == 'TEAM_MANAGER' %}
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-user-tie me-1"></i>مدير
+                                        الفريق</span>
+                                    {% else %}
+                                    <span class="badge bg-info"><i class="fas fa-user me-1"></i>مستخدم
+                                        عادي</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.team_manager %}
+                                    <span class="text-muted">{{ user.team_manager.get_full_name }}</span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.is_approved %}
+                                    <span class="badge bg-success mb-1"><i class="fas fa-check-double me-1"></i>مصادق
+                                        عليه</span>
+                                    {% else %}
+                                    <span class="badge bg-danger mb-1"><i class="fas fa-user-clock me-1"></i>بانتظار
+                                        المصادقة</span>
+                                    {% endif %}
+                                    <br>
+                                    {% if user.is_active %}
+                                    <span class="badge bg-success opacity-75"><i
+                                            class="fas fa-check-circle me-1"></i>نشط</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary opacity-75"><i
+                                            class="fas fa-times-circle me-1"></i>معطل</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ user.date_joined|date:"d M Y" }}</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        {% if not user.is_approved %}
+                                        <form method="post" action="{% url 'approve_user' user.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-success" title="مصادقة">
+                                                <i class="fas fa-user-check"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        <a href="{% url 'user_detail' user.pk %}" class="btn btn-sm btn-secondary"
+                                            title="عرض التفاصيل">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'user_roles_edit' user.pk %}" class="btn btn-sm btn-primary"
+                                            title="إدارة الأدوار والصلاحيات">
+                                            <i class="fas fa-user-shield"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'toggle_user_status' user.pk %}"
+                                            class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                class="btn btn-sm btn-{% if user.is_active %}warning{% else %}success{% endif %}"
+                                                title="{% if user.is_active %}تعطيل{% else %}تفعيل{% endif %}">
+                                                <i
+                                                    class="fas fa-{% if user.is_active %}ban{% else %}check{% endif %}"></i>
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-sm btn-danger delete-user-btn"
+                                            data-user-id="{{ user.pk }}" data-user-name="{{ user.get_full_name }}"
+                                            title="حذف">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">لا توجد نتائج</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Select All / Deselect All
+    document.getElementById('selectAll').addEventListener('change', function () {
+        const checkboxes = document.querySelectorAll('.user-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+        updateSelectedCount();
+    });
+
+    // Update selected count
+    function updateSelectedCount() {
+        const selected = document.querySelectorAll('.user-checkbox:checked').length;
+        document.getElementById('selectedCount').textContent = selected + ' محدد';
+    }
+
+    document.querySelectorAll('.user-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+    });
+
+    // Execute bulk action
+    function executeBulkAction() {
+        const action = document.getElementById('bulkAction').value;
+        const selected = document.querySelectorAll('.user-checkbox:checked');
+
+        if (!action) {
+            alert('الرجاء اختيار إجراء');
+            return;
+        }
+
+        if (selected.length === 0) {
+            alert('الرجاء اختيار مستخدم واحد على الأقل');
+            return;
+        }
+
+        if (action === 'delete') {
+            if (!confirm('هل أنت متأكد من حذف ' + selected.length + ' مستخدم؟')) {
+                return;
+            }
+        }
+
+        // Submit the form
+        const form = document.getElementById('bulkActionForm');
+        form.action = '/custom-admin/users/bulk-action/';
+        const actionInput = document.createElement('input');
+        actionInput.type = 'hidden';
+        actionInput.name = 'action';
+        actionInput.value = action;
+        form.appendChild(actionInput);
+        form.submit();
+    }
+
+    // Delete single user using event delegation
+    document.addEventListener('click', function (e) {
+        const deleteBtn = e.target.closest('.delete-user-btn');
+        if (deleteBtn) {
+            const userId = deleteBtn.getAttribute('data-user-id');
+            const userName = deleteBtn.getAttribute('data-user-name');
+
+            if (confirm('هل أنت متأكد من حذف المستخدم: ' + userName + '?')) {
+                fetch('/custom-admin/users/' + userId + '/delete/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    }
+                });
+            }
+        }
+    });
+
+    // Auto-submit search on Enter
+    document.querySelector('input[name="search"]').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.target.form.submit();
+        }
+    });
+</script>
+{% endblock %}

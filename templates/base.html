@@ -21,15 +21,15 @@
             </div>
             <div class="list-group list-group-flush my-3">
                 <a href="{% url 'dashboard' %}"
-                    class="list-group-item list-group-item-action bg-transparent second-text active">
+                    class="list-group-item list-group-item-action bg-transparent second-text {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
                     <i class="fas fa-tachometer-alt me-2"></i>لوحة التحكم
                 </a>
                 <a href="{% url 'task_create' %}"
-                    class="list-group-item list-group-item-action bg-transparent second-text fw-bold">
+                    class="list-group-item list-group-item-action bg-transparent second-text fw-bold {% if request.resolver_match.url_name == 'task_create' %}active{% endif %}">
                     <i class="fas fa-plus me-2"></i>مهمة جديدة
                 </a>
                 <a href="{% url 'profile' %}"
-                    class="list-group-item list-group-item-action bg-transparent second-text fw-bold">
+                    class="list-group-item list-group-item-action bg-transparent second-text fw-bold {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
                     <i class="fas fa-user-circle me-2"></i>الملف الشخصي
                 </a>
                 <form action="{% url 'logout' %}" method="post"
@@ -48,42 +48,63 @@
         <div id="page-content-wrapper" class="w-100">
             {% if user.is_authenticated %}
             <nav class="navbar navbar-expand-lg navbar-light bg-transparent py-4 px-4">
-                <div class="d-flex align-items-center">
-                    <i class="fas fa-align-left primary-text fs-4 me-3" id="menu-toggle"></i>
-                    <h2 class="fs-2 m-0">{% block header %}لوحة التحكم{% endblock %}</h2>
-                </div>
+                <div class="container-fluid p-0">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-align-left primary-text fs-4 me-3" id="menu-toggle"></i>
+                        <h2 class="fs-4 m-0">{% block header %}لوحة التحكم{% endblock %}</h2>
+                    </div>
 
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle second-text fw-bold" href="#" id="navbarDropdown"
-                                role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-user me-2"></i>{{ user.username }}
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-                                <li><a class="dropdown-item" href="{% url 'profile' %}">الملف الشخصي</a>
-                                </li>
-                                <li>
-                                    <form action="{% url 'logout' %}" method="post" class="d-inline">
-                                        {% csrf_token %}
-                                        <button type="submit" class="dropdown-item">تسجيل الخروج</button>
-                                    </form>
-                                </li>
-                            </ul>
-                        </li>
-                    </ul>
+                    <button class="navbar-toggler shadow-none border-0" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                        <i class="fas fa-ellipsis-v secondary-text"></i>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul
+                            class="navbar-nav ms-auto mb-2 mb-lg-0 mt-3 mt-lg-0 bg-white bg-lg-transparent p-3 p-lg-0 rounded shadow-sm shadow-lg-none">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle second-text fw-bold d-flex align-items-center"
+                                    href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <i class="fas fa-user-circle me-2 fs-5"></i>
+                                    <span>{{ user.username }}</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="navbarDropdown">
+                                    <li><a class="dropdown-item py-2" href="{% url 'profile' %}">
+                                            <i class="fas fa-user-edit me-2 text-muted"></i>الملف الشخصي</a>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li>
+                                        <form action="{% url 'logout' %}" method="post" class="dropdown-item p-0">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                class="btn btn-link text-decoration-none text-danger w-100 text-start px-3 py-1">
+                                                <i class="fas fa-sign-out-alt me-2"></i>تسجيل الخروج
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </nav>
             {% endif %}
 
             <div class="container-fluid px-4">
+                {% block messages %}
                 {% if messages %}
                 {% for message in messages %}
-                <div class="alert alert-{{ message.tags }}">
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                     {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 {% endfor %}
                 {% endif %}
+                {% endblock %}
 
                 {% block content %}{% endblock %}
             </div>

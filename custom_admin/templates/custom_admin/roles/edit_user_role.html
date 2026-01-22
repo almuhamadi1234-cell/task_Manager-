@@ -1,0 +1,103 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}تعديل دور المستخدم{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <a href="{% url 'user_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>عودة
+                </a>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="m-0"><i class="fas fa-user-edit me-2"></i>تعديل دور المستخدم</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h6 class="text-muted">المستخدم:</h6>
+                        <h4>{{ user.get_full_name }}</h4>
+                        <p class="text-muted">{{ user.email }}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="role" class="form-label fw-bold">الدور</label>
+                            <select name="role" id="role" class="form-select form-select-lg">
+                                <option value="SYSTEM_ADMIN" {% if user.role == 'SYSTEM_ADMIN' %}selected{% endif %}>
+                                    مدير النظام
+                                </option>
+                                <option value="TEAM_MANAGER" {% if user.role == 'TEAM_MANAGER' %}selected{% endif %}>
+                                    مدير الفريق
+                                </option>
+                                <option value="REGULAR_USER" {% if user.role == 'REGULAR_USER' %}selected{% endif %}>
+                                    مستخدم عادي
+                                </option>
+                            </select>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                مدير النظام لديه صلاحيات كاملة، مدير الفريق يدير فريقه، المستخدم العادي له صلاحيات
+                                محدودة
+                            </small>
+                        </div>
+
+                        <div class="mb-4" id="team-manager-field">
+                            <label for="team_manager" class="form-label fw-bold">مدير الفريق (للمستخدم العادي
+                                فقط)</label>
+                            <select name="team_manager" id="team_manager" class="form-select">
+                                <option value="">بدون مدير فريق</option>
+                                {% for manager in team_managers %}
+                                <option value="{{ manager.pk }}" {% if user.team_manager and user.team_manager.pk == manager.pk %}selected{% endif %}>
+                                    {{ manager.get_full_name }} - {{ manager.email }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>ملاحظة:</strong> تغيير الدور سيؤثر على صلاحيات المستخدم في النظام
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <a href="{% url 'user_list' %}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times me-2"></i>إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>حفظ التغييرات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show/hide team manager field based on role
+    document.getElementById('role').addEventListener('change', function () {
+        const teamManagerField = document.getElementById('team-manager-field');
+        if (this.value === 'REGULAR_USER') {
+            teamManagerField.style.display = 'block';
+        } else {
+            teamManagerField.style.display = 'none';
+            document.getElementById('team_manager').value = '';
+        }
+    });
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const role = document.getElementById('role').value;
+        const teamManagerField = document.getElementById('team-manager-field');
+        if (role !== 'REGULAR_USER') {
+            teamManagerField.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

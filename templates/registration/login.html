@@ -3,6 +3,8 @@
 
 {% block header %}تسجيل الدخول{% endblock %}
 
+{% block messages %}{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center mt-5">
     <div class="col-md-6 col-lg-5">
@@ -12,6 +14,24 @@
                     <i class="fas fa-user-circle fa-4x text-primary mb-3"></i>
                     <h3 class="card-title">مرحباً بعودتك!</h3>
                 </div>
+
+                {% if messages %}
+                <div class="messages mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} d-flex align-items-center shadow-sm" role="alert">
+                        {% if message.tags == 'danger' or message.tags == 'error' %}
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        {% elif message.tags == 'success' %}
+                        <i class="fas fa-check-circle me-2"></i>
+                        {% else %}
+                        <i class="fas fa-info-circle me-2"></i>
+                        {% endif %}
+                        <div>{{ message }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
                 <form method="post">
                     {% csrf_token %}
                     {{ form|crispy }}

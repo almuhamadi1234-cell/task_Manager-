@@ -1,0 +1,202 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}إضافة مستخدم جديد{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-user-plus me-2"></i>إضافة مستخدم جديد</h2>
+            <p class="text-muted mb-0">إنشاء حساب مستخدم جديد في النظام</p>
+        </div>
+        <a href="{% url 'user_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right me-2"></i>العودة إلى القائمة
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Create User Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>معلومات المستخدم</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'create_user' %}">
+                        {% csrf_token %}
+
+                        <!-- Personal Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="first_name" class="form-label">
+                                    الاسم الأول <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" required
+                                    placeholder="أدخل الاسم الأول">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="last_name" class="form-label">
+                                    الاسم الأخير <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" required
+                                    placeholder="أدخل الاسم الأخير">
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">
+                                    البريد الإلكتروني <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" required
+                                        placeholder="example@domain.com">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone_number" class="form-label">
+                                    رقم الهاتف
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    <input type="tel" class="form-control" id="phone_number" name="phone_number"
+                                        placeholder="05xxxxxxxx">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Account Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="username" class="form-label">
+                                    اسم المستخدم <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input type="text" class="form-control" id="username" name="username" required
+                                        placeholder="username">
+                                </div>
+                                <small class="text-muted">اسم فريد للمستخدم، يمكن استخدامه لتسجيل الدخول</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">
+                                    كلمة المرور الأولية <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" required
+                                        placeholder="كلمة مرور مؤقتة">
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted">سيُطلب من المستخدم تغيير كلمة المرور عند أول تسجيل
+                                    دخول</small>
+                            </div>
+                        </div>
+
+                        <!-- Role and Team -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="role" class="form-label">
+                                    الدور <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="REGULAR_USER" selected>مستخدم عادي</option>
+                                    <option value="TEAM_MANAGER">مدير الفريق</option>
+                                    <option value="SYSTEM_ADMIN">مدير النظام</option>
+                                </select>
+                                <small class="text-muted">حدد صلاحيات المستخدم في النظام</small>
+                            </div>
+                            <div class="col-md-6" id="team_manager_field">
+                                <label for="team_manager" class="form-label">
+                                    مدير الفريق
+                                </label>
+                                <select class="form-select" id="team_manager" name="team_manager">
+                                    <option value="">لا يوجد</option>
+                                    {% for manager in team_managers %}
+                                    <option value="{{ manager.pk }}">{{ manager.get_full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <small class="text-muted">اختر مدير الفريق للمستخدم العادي</small>
+                            </div>
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>ملاحظة:</strong> سيتم إرسال بيانات الدخول للمستخدم، وسيُطلب منه تغيير كلمة المرور
+                            عند أول تسجيل دخول لضمان الأمان.
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'user_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>إنشاء المستخدم
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle password visibility
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        const passwordInput = document.getElementById('password');
+        const icon = this.querySelector('i');
+
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+
+    // Show/hide team manager field based on role
+    document.getElementById('role').addEventListener('change', function () {
+        const teamManagerField = document.getElementById('team_manager_field');
+
+        if (this.value === 'REGULAR_USER') {
+            teamManagerField.style.display = 'block';
+        } else {
+            teamManagerField.style.display = 'none';
+            document.getElementById('team_manager').value = '';
+        }
+    });
+
+    // Initialize team manager field visibility on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const role = document.getElementById('role').value;
+        const teamManagerField = document.getElementById('team_manager_field');
+
+        if (role !== 'REGULAR_USER') {
+            teamManagerField.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

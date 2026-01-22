@@ -1,0 +1,177 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}تفاصيل الفريق - {{ team.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'team_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right me-2"></i>
+            عودة إلى قائمة الفرق
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Team Information Card -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-users me-2"></i>
+                        {{ team.name }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Team Description -->
+                    {% if team.description %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted">الوصف:</h6>
+                        <p class="text-secondary">{{ team.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Team Manager -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted">مدير الفريق:</h6>
+                        {% if team.manager %}
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                                style="width: 50px; height: 50px;">
+                                <i class="fas fa-user-tie fa-lg"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">{{ team.manager.get_full_name }}</h6>
+                                <small class="text-muted">{{ team.manager.email }}</small>
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">لا يوجد مدير معين</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Team Stats -->
+                    <div class="row text-center">
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="text-primary mb-0">{{ members.count }}</h3>
+                                <small class="text-muted">عدد الأعضاء</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 bg-light rounded">
+                                <h3 class="text-success mb-0">{{ team.created_at|date:"Y-m-d" }}</h3>
+                                <small class="text-muted">تاريخ الإنشاء</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Members Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-users me-2"></i>
+                        أعضاء الفريق ({{ members.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if members %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in members %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-user me-2 text-primary"></i>
+                                        {{ member.get_full_name }}
+                                    </td>
+                                    <td>{{ member.email }}</td>
+                                    <td>
+                                        {% if member.is_active %}
+                                        <span class="badge bg-success">نشط</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">غير نشط</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        لا يوجد أعضاء في هذا الفريق حالياً
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Card -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-cog me-2"></i>
+                        الإجراءات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if not is_team_manager %}
+                        <a href="{% url 'team_edit' team.pk %}" class="btn btn-warning text-white">
+                            <i class="fas fa-edit me-2"></i>
+                            تعديل الفريق
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'assign_team_members' team.pk %}" class="btn btn-info text-white">
+                            <i class="fas fa-user-plus me-2"></i>
+                            إدارة الأعضاء
+                        </a>
+                        {% if not is_team_manager %}
+                        <a href="{% url 'team_delete' team.pk %}" class="btn btn-danger"
+                            onclick="return confirm('هل أنت متأكد من حذف هذا الفريق؟')">
+                            <i class="fas fa-trash me-2"></i>
+                            حذف الفريق
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Info Card -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="m-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        معلومات إضافية
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <strong>رقم الفريق:</strong> #{{ team.pk }}
+                        </li>
+                        <li class="mb-2">
+                            <strong>تاريخ الإنشاء:</strong> {{ team.created_at|date:"Y-m-d H:i" }}
+                        </li>
+                        <li>
+                            <strong>آخر تحديث:</strong> {{ team.updated_at|date:"Y-m-d H:i" }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

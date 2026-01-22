@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تم تسجيل الخروج{% endblock %}
+
+{% block content %}
+<div class="text-center mt-5">
+    <h2>تم تسجيل الخروج</h2>
+    <p>لقد تم تسجيل خروجك بنجاح.</p>
+    <a href="{% url 'login' %}" class="btn btn-primary mt-3">تسجيل الدخول مرة أخرى</a>
+</div>
+{% endblock %}

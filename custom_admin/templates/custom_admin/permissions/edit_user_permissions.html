@@ -1,0 +1,123 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}تعديل صلاحيات المستخدم{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <a href="{% url 'manage_permissions' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>عودة
+                </a>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="m-0"><i class="fas fa-key me-2"></i>تعديل صلاحيات المستخدم</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4 pb-3 border-bottom">
+                        <h6 class="text-muted">المستخدم:</h6>
+                        <h4>{{ user.get_full_name }}</h4>
+                        <p class="text-muted">{{ user.email }}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            حدد الصلاحيات التي تريد منحها لهذا المستخدم
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="card border-success">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-plus-circle text-success fa-3x mb-3"></i>
+                                        <h5>صلاحية الإضافة</h5>
+                                        <p class="text-muted small">يمكن للمستخدم إضافة مهام جديدة</p>
+                                        <div class="form-check form-switch d-flex justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="can_add" id="can_add"
+                                                {% if permission.can_add %}checked{% endif %}>
+                                            <label class="form-check-label ms-2" for="can_add">
+                                                تفعيل الإضافة
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card border-info">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-eye text-info fa-3x mb-3"></i>
+                                        <h5>صلاحية العرض</h5>
+                                        <p class="text-muted small">يمكن للمستخدم عرض المهام</p>
+                                        <div class="form-check form-switch d-flex justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="can_view"
+                                                id="can_view" {% if permission.can_view %}checked{% endif %}>
+                                            <label class="form-check-label ms-2" for="can_view">
+                                                تفعيل العرض
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card border-warning">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-edit text-warning fa-3x mb-3"></i>
+                                        <h5>صلاحية التعديل</h5>
+                                        <p class="text-muted small">يمكن للمستخدم تعديل المهام</p>
+                                        <div class="form-check form-switch d-flex justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="can_edit"
+                                                id="can_edit" {% if permission.can_edit %}checked{% endif %}>
+                                            <label class="form-check-label ms-2" for="can_edit">
+                                                تفعيل التعديل
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card border-danger">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-trash text-danger fa-3x mb-3"></i>
+                                        <h5>صلاحية الحذف</h5>
+                                        <p class="text-muted small">يمكن للمستخدم حذف المهام</p>
+                                        <div class="form-check form-switch d-flex justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="can_delete"
+                                                id="can_delete" {% if permission.can_delete %}checked{% endif %}>
+                                            <label class="form-check-label ms-2" for="can_delete">
+                                                تفعيل الحذف
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning mt-4">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>تنبيه:</strong> تغيير الصلاحيات سيؤثر على قدرة المستخدم على استخدام النظام
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <a href="{% url 'manage_permissions' %}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times me-2"></i>إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>حفظ التغييرات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

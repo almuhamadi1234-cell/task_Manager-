@@ -16,6 +16,7 @@
                             {{ form.description|as_crispy_field }}
                         </div>
                         <div class="col-md-4">
+                            {{ form.assigned_to|as_crispy_field }}
                             {{ form.status|as_crispy_field }}
                             {{ form.priority|as_crispy_field }}
                             {{ form.due_date|as_crispy_field }}

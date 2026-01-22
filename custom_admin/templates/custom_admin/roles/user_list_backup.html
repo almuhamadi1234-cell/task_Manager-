@@ -1,0 +1,339 @@
+﻿{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…ÙŠÙ†{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header with Add Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-users me-2"></i>Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…ÙŠÙ†</h2>
+            <p class="text-muted mb-0">{{ total_users }} Ù…Ø³ØªØ®Ø¯Ù…</p>
+        </div>
+        <a href="{% url 'create_user' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Ø¥Ø¶Ø§ÙØ© Ù…Ø³ØªØ®Ø¯Ù… Ø¬Ø¯ÙŠØ¯
+        </a>
+    </div>
+
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags}} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <!-- Search and Filter Bar -->
+            <form method="get" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" name="search"
+                                placeholder="Ø¨Ø­Ø« Ø¨Ø§Ù„Ø§Ø³Ù… Ø£Ùˆ Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ..."
+                                value="{{ request.GET.search|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="role" onchange="this.form.submit()">
+                            <option value="">ÙƒÙ„ Ø§Ù„Ø£Ø¯ÙˆØ§Ø±</option>
+                            <option value="SYSTEM_ADMIN" {% if request.GET.role == 'SYSTEM_ADMIN' %}selected{% endif %}>
+                                Ù…Ø¯ÙŠØ± Ø§Ù„Ù†Ø¸Ø§Ù…</option>
+                            <option value="TEAM_MANAGER" {% if request.GET.role == 'TEAM_MANAGER' %}selected{% endif %}>
+                                Ù…Ø¯ÙŠØ± Ø§Ù„ÙØ±ÙŠÙ‚</option>
+                            <option value="REGULAR_USER" {% if request.GET.role == 'REGULAR_USER' %}selected{% endif %}>
+                                Ù…Ø³ØªØ®Ø¯Ù… Ø¹Ø§Ø¯ÙŠ</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="status" onchange="this.form.submit()">
+                            <option value="">ÙƒÙ„ Ø§Ù„Ø­Ø§Ù„Ø§Øª</option>
+                            <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Ù†Ø´Ø·</option>
+                            <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Ù…Ø¹Ø·Ù„
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="sort" onchange="this.form.submit()">
+                            <option value="">Ø§Ù„ØªØ±ØªÙŠØ¨ Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠ</option>
+                            <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Ø§Ù„Ø§Ø³Ù… (Ø£-ÙŠ)
+                            </option>
+                            <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>Ø§Ù„Ø§Ø³Ù… (ÙŠ-Ø£)
+                            </option>
+                            <option value="date_joined" {% if request.GET.sort == 'date_joined' %}selected{% endif %}>
+                                Ø§Ù„Ø£Ù‚Ø¯Ù…</option>
+                            <option value="-date_joined" {% if request.GET.sort == '-date_joined' %}selected{% endif %}>
+                                Ø§Ù„Ø£Ø­Ø¯Ø«</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter me-2"></i>ØªØµÙÙŠØ©
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Bulk Actions -->
+            <form method="post" action="" id="bulkActionForm">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <select class="form-select form-select-sm" style="width: auto;" name="bulk_action"
+                            id="bulkAction">
+                            <option value="">Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø§Ù„Ø¬Ù…Ø§Ø¹ÙŠØ©</option>
+                            <option value="activate">ØªÙØ¹ÙŠÙ„ Ø§Ù„Ù…Ø­Ø¯Ø¯</option>
+                            <option value="deactivate">ØªØ¹Ø·ÙŠÙ„ Ø§Ù„Ù…Ø­Ø¯Ø¯</option>
+                            <option value="delete">Ø­Ø°Ù Ø§Ù„Ù…Ø­Ø¯Ø¯</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="executeBulkAction()">
+                            ØªØ·Ø¨ÙŠÙ‚
+                        </button>
+                        <span class="text-muted" id="selectedCount">0 Ù…Ø­Ø¯Ø¯</span>
+                    </div>
+                    <div>
+                        <small class="text-muted">
+                            Ø¹Ø±Ø¶ <strong>{{ users|length }}</strong> Ù…Ù† <strong>{{ total_users }}</strong> Ù…Ø³ØªØ®Ø¯Ù…
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 30px;">
+                                    <input type="checkbox" class="form-check-input" id="selectAll">
+                                </th>
+                                <th>Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…</th>
+                                <th>Ø§Ù„Ø¨Ø±ÙŠØ¯ Ø§Ù„Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠ</th>
+                                <th>Ø§Ù„Ø¯ÙˆØ±</th>
+                                <th>Ù…Ø¯ÙŠØ± Ø§Ù„ÙØ±ÙŠÙ‚</th>
+                                <th>Ø§Ù„Ø­Ø§Ù„Ø©</th>
+                                <th>ØªØ§Ø±ÙŠØ® Ø§Ù„ØªØ³Ø¬ÙŠÙ„</th>
+                                <th>Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="form-check-input user-checkbox" name="user_ids"
+                                        value="{{ user.pk }}">
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if user.profile_picture %}
+                                        <img src="{{ user.profile_picture.url }}" class="rounded-circle me-2" width="40"
+                                            height="40" alt="{{ user.get_full_name }}">
+                                        {% else %}
+                                        <div class="rounded-circle bg-secondary text-white me-2 d-flex align-items-center justify-content-center"
+                                            style="width: 40px; height: 40px;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        {% endif %}
+                                        <a href="{% url 'user_detail' user.pk %}" class="text-decoration-none">
+                                            <strong>{{ user.get_full_name }}</strong>
+                                        </a>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ user.email }}" class="text-decoration-none">
+                                        {{ user.email }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if user.role == 'SYSTEM_ADMIN' %}
+                                    <span class="badge bg-danger"><i class="fas fa-shield-alt me-1"></i>Ù…Ø¯ÙŠØ±
+                                        Ø§Ù„Ù†Ø¸Ø§Ù…</span>
+                                    {% elif user.role == 'TEAM_MANAGER' %}
+                                    <span class="badge bg-warning text-dark"><i class="fas fa-user-tie me-1"></i>Ù…Ø¯ÙŠØ±
+                                        Ø§Ù„ÙØ±ÙŠÙ‚</span>
+                                    {% else %}
+                                    <span class="badge bg-info"><i class="fas fa-user me-1"></i>Ù…Ø³ØªØ®Ø¯Ù… Ø¹Ø§Ø¯ÙŠ</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.team_manager %}
+                                    <span class="text-muted">{{ user.team_manager.get_full_name }}</span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Ù†Ø´Ø·</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary"><i class="fas fa-times-circle me-1"></i>Ù…Ø¹Ø·Ù„</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ user.date_joined|date:"d M Y" }}</small>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'user_detail' user.pk %}" class="btn btn-sm btn-secondary"
+                                            title="Ø¹Ø±Ø¶ Ø§Ù„ØªÙØ§ØµÙŠÙ„">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'edit_user_role' user.pk %}" class="btn btn-sm btn-primary"
+                                            title="ØªØ¹Ø¯ÙŠÙ„">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'toggle_user_status' user.pk %}"
+                                            class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                class="btn btn-sm btn-{% if user.is_active %}warning{% else %}success{% endif %}"
+                                                title="{% if user.is_active %}ØªØ¹Ø·ÙŠÙ„{% else %}ØªÙØ¹ÙŠÙ„{% endif %}">
+                                                <i
+                                                    class="fas fa-{% if user.is_active %}ban{% else %}check{% endif %}"></i>
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="deleteUser({{ user.pk }}, '{{ user.get_full_name|escapejs }}')"
+                                            title="Ø­Ø°Ù">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">Ù„Ø§ ØªÙˆØ¬Ø¯ Ù†ØªØ§Ø¦Ø¬</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            ØµÙØ­Ø© {{ page_obj.number }} Ù…Ù† {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link"
+                            href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.role %}&role={{ request.GET.role }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Select All / Deselect All
+    document.getElementById('selectAll').addEventListener('change', function () {
+        const checkboxes = document.querySelectorAll('.user-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+        updateSelectedCount();
+    });
+
+    // Update selected count
+    function updateSelectedCount() {
+        const selected = document.querySelectorAll('.user-checkbox:checked').length;
+        document.getElementById('selectedCount').textContent = selected + ' Ù…Ø­Ø¯Ø¯';
+    }
+
+    document.querySelectorAll('.user-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+    });
+
+    // Execute bulk action
+    function executeBulkAction() {
+        const action = document.getElementById('bulkAction').value;
+        const selected = document.querySelectorAll('.user-checkbox:checked');
+
+        if (!action) {
+            alert('Ø§Ù„Ø±Ø¬Ø§Ø¡ Ø§Ø®ØªÙŠØ§Ø± Ø¥Ø¬Ø±Ø§Ø¡');
+            return;
+        }
+
+        if (selected.length === 0) {
+            alert('Ø§Ù„Ø±Ø¬Ø§Ø¡ Ø§Ø®ØªÙŠØ§Ø± Ù…Ø³ØªØ®Ø¯Ù… ÙˆØ§Ø­Ø¯ Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„');
+            return;
+        }
+
+        if (action === 'delete') {
+            if (!confirm('Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ Ù…Ù† Ø­Ø°Ù ' + selected.length + ' Ù…Ø³ØªØ®Ø¯Ù…ØŸ')) {
+                return;
+            }
+        }
+
+        // Submit the form
+        const form = document.getElementById('bulkActionForm');
+        form.action = '/custom-admin/users/bulk-action/';
+        const actionInput = document.createElement('input');
+        actionInput.type = 'hidden';
+        actionInput.name = 'action';
+        actionInput.value = action;
+        form.appendChild(actionInput);
+        form.submit();
+    }
+
+    // Delete single user
+    function deleteUser(userId, userName) {
+        if (confirm('Ù‡Ù„ Ø£Ù†Øª Ù…ØªØ£ÙƒØ¯ Ù…Ù† Ø­Ø°Ù Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù…: ' + userName + '?')) {
+            fetch('/custom-admin/users/' + userId + '/delete/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            }).then(response => {
+                if (response.ok) {
+                    window.location.reload();
+                }
+            });
+        }
+    }
+
+    // Auto-submit search on Enter
+    document.querySelector('input[name="search"]').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.target.form.submit();
+        }
+    });
+</script>
+{% endblock %}

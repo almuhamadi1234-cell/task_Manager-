@@ -1,0 +1,137 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}تعديل الصلاحيات الجماعي{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <a href="{% url 'manage_permissions' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>عودة
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas fa-users-cog me-2"></i>
+                        تعديل صلاحيات متعددة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>ملاحظة:</strong> اختر المستخدمين الذين تريد تعديل صلاحياتهم، ثم حدد الصلاحيات
+                            المطلوبة.
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold">اختيار المستخدمين:</h6>
+                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                {% for user in users %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="user_ids"
+                                        value="{{ user.id }}" id="user{{ user.id }}">
+                                    <label class="form-check-label" for="user{{ user.id }}">
+                                        {{ user.get_full_name }} - {{ user.email }}
+                                    </label>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted">لا يوجد مستخدمون عاديون في النظام</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold">الصلاحيات:</h6>
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="can_add" id="can_add">
+                                        <label class="form-check-label" for="can_add">
+                                            <i class="fas fa-plus-circle text-success me-2"></i>إضافة
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="can_view" id="can_view"
+                                            checked>
+                                        <label class="form-check-label" for="can_view">
+                                            <i class="fas fa-eye text-info me-2"></i>عرض
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="can_edit" id="can_edit">
+                                        <label class="form-check-label" for="can_edit">
+                                            <i class="fas fa-edit text-warning me-2"></i>تعديل
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="can_delete"
+                                            id="can_delete">
+                                        <label class="form-check-label" for="can_delete">
+                                            <i class="fas fa-trash text-danger me-2"></i>حذف
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'manage_permissions' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>حفظ التغييرات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Select all functionality
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkboxes = document.querySelectorAll('input[name="user_ids"]');
+
+        // Add "Select All" button
+        const selectAllDiv = document.createElement('div');
+        selectAllDiv.className = 'mb-3';
+        selectAllDiv.innerHTML = `
+            <button type="button" class="btn btn-sm btn-outline-primary" id="selectAll">
+                <i class="fas fa-check-square me-1"></i>اختيار الكل
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary ms-2" id="deselectAll">
+                <i class="fas fa-square me-1"></i>إلغاء الاختيار
+            </button>
+        `;
+
+        const userListContainer = document.querySelector('.border.rounded.p-3');
+        if (userListContainer && checkboxes.length > 0) {
+            userListContainer.parentNode.insertBefore(selectAllDiv, userListContainer);
+
+            document.getElementById('selectAll').addEventListener('click', function () {
+                checkboxes.forEach(cb => cb.checked = true);
+            });
+
+            document.getElementById('deselectAll').addEventListener('click', function () {
+                checkboxes.forEach(cb => cb.checked = false);
+            });
+        }
+    });
+</script>
+{% endblock %}

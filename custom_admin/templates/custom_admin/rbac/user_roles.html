@@ -1,0 +1,96 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="{% url 'user_list' %}" class="btn btn-sm btn-outline-secondary me-3">
+        <i class="fas fa-arrow-right"></i> عودة للمستخدمين
+    </a>
+    <h1 class="h3 mb-0 text-gray-800">إدارة صلاحيات المستخدم: {{ user_to_edit.email }}</h1>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="row">
+        <!-- Roles Section -->
+        <div class="col-lg-5">
+            <div class="card shadow mb-4 border-left-primary">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-user-tag"></i> الأدوار المسندة</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">اختر دوراً واحداً أو أكثر للمستخدم.</p>
+                    <div class="list-group">
+                        {% for role in roles %}
+                        <label class="list-group-item d-flex align-items-center cursor-pointer">
+                            {% if role in user_to_edit.roles.all %}
+                            <input class="form-check-input me-3" type="checkbox" name="roles" value="{{ role.id }}" checked>
+                            {% else %}
+                            <input class="form-check-input me-3" type="checkbox" name="roles" value="{{ role.id }}">
+                            {% endif %}
+                            <div>
+                                <strong>{{ role.name }}</strong>
+                                {% if role.is_system_role %}
+                                <span class="badge bg-light text-dark ms-2">نظام</span>
+                                {% endif %}
+                                <div class="small text-muted">{{ role.description|truncatechars:50 }}</div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 shadow">
+                <i class="fas fa-save"></i> حفظ التغييرات للمستخدم
+            </button>
+        </div>
+
+        <!-- Direct Permissions Section -->
+        <div class="col-lg-7">
+            <div class="card shadow mb-4 border-left-warning">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning"><i class="fas fa-key"></i> صلاحيات إضافية</h6>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="permAccordion">
+                        {% regroup permissions by category as perm_list %}
+                        {% for category in perm_list %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                                <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapse{{ forloop.counter }}">
+                                    {{ category.grouper }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse"
+                                data-bs-parent="#permAccordion">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        {% for perm in category.list %}
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-check">
+                                                {% if perm in user_to_edit.user_permissions.all %}
+                                                <input class="form-check-input" type="checkbox" name="permissions"
+                                                    value="{{ perm.id }}" id="uperm_{{ perm.id }}" checked>
+                                                {% else %}
+                                                <input class="form-check-input" type="checkbox" name="permissions"
+                                                    value="{{ perm.id }}" id="uperm_{{ perm.id }}">
+                                                {% endif %}
+                                                <label class="form-check-label" for="uperm_{{ perm.id }}">
+                                                    {{ perm.name }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'custom_admin/base_admin.html' %}
+
+{% block title %}{% if is_create %}إضافة فريق جديد{% else %}تعديل الفريق{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Back Button -->
+            <div class="mb-3">
+                <a href="{% url 'team_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right me-2"></i>
+                    عودة إلى قائمة الفرق
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="m-0">
+                        <i class="fas {% if is_create %}fa-plus-circle{% else %}fa-edit{% endif %} me-2"></i>
+                        {% if is_create %}إضافة فريق جديد{% else %}تعديل الفريق{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <!-- Team Name -->
+                        <div class="mb-4">
+                            <label for="name" class="form-label fw-bold">
+                                <i class="fas fa-tag me-1"></i>
+                                اسم الفريق
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="name" name="name"
+                                value="{% if team %}{{ team.name }}{% endif %}" required placeholder="أدخل اسم الفريق">
+                        </div>
+
+                        <!-- Team Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-bold">
+                                <i class="fas fa-align-left me-1"></i>
+                                وصف الفريق
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="4"
+                                placeholder="أدخل وصف الفريق (اختياري)">{% if team %}{{ team.description }}{% endif %}</textarea>
+                        </div>
+
+                        <!-- Team Manager Selection -->
+                        <div class="mb-4">
+                            <label for="manager" class="form-label fw-bold">
+                                <i class="fas fa-user-tie me-1"></i>
+                                مدير الفريق
+                                <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select form-select-lg" id="manager" name="manager" required>
+                                <option value="">اختر مدير الفريق</option>
+                                {% for user in all_users %}
+                                <option value="{{ user.pk }}" {% if team and team.manager.pk == user.pk %}selected{% endif %} data-role="{{ user.role }}">
+                                    {{ user.get_full_name }} - {{ user.email }}
+                                    {% if user.role == 'SYSTEM_ADMIN' %}
+                                    (مدير نظام)
+                                    {% elif user.role == 'TEAM_MANAGER' %}
+                                    (مدير فريق)
+                                    {% else %}
+                                    (مستخدم عادي)
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted mt-2 d-block">
+                                <i class="fas fa-info-circle me-1"></i>
+                                يمكنك اختيار أي مستخدم نشط ليكون مدير الفريق. سيتم تحديث دوره تلقائياً إلى "مدير فريق"
+                                إذا لم يكن كذلك.
+                            </small>
+                        </div>
+
+                        <!-- Manager Role Alert -->
+                        <div class="alert alert-info d-none" id="roleChangeAlert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>تنبيه:</strong> المستخدم المختار ليس مدير فريق حالياً. سيتم تحديث دوره تلقائياً عند
+                            حفظ الفريق.
+                        </div>
+
+                        <!-- Important Note -->
+                        <div class="alert alert-warning">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <strong>ملاحظة هامة:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>مدير الفريق سيكون مسؤولاً عن إدارة أعضاء الفريق</li>
+                                <li>يمكن تعيين أي مستخدم نشط كمدير للفريق</li>
+                                <li>سيتم منح المدير صلاحيات إدارة الفريق تلقائياً</li>
+                            </ul>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'team_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>
+                                إلغاء
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>
+                                {% if is_create %}إنشاء الفريق{% else %}حفظ التغييرات{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show alert when selecting a non-team-manager user
+    document.getElementById('manager').addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const userRole = selectedOption.getAttribute('data-role');
+        const alert = document.getElementById('roleChangeAlert');
+
+        if (userRole && userRole !== 'TEAM_MANAGER') {
+            alert.classList.remove('d-none');
+        } else {
+            alert.classList.add('d-none');
+        }
+    });
+
+    // Trigger on page load if editing
+    document.addEventListener('DOMContentLoaded', function () {
+        const managerSelect = document.getElementById('manager');
+        if (managerSelect.value) {
+            managerSelect.dispatchEvent(new Event('change'));
+        }
+    });
+</script>
+{% endblock %}

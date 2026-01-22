@@ -1,0 +1,3 @@
+from accounts.models import CustomUser
+for u in CustomUser.objects.all():
+    print(f"Email: {u.email}, Active: {u.is_active}, Approved: {u.is_approved}, Role: {u.role}")
